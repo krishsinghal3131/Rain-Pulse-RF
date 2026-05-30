@@ -1,0 +1,31 @@
+import pandas as pd
+from sklearn.model_selection import train_test_split, GridSearchCV
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.utils import resample
+
+# 1. Load the dataset (Apni file ka sahi path yahan check kar lena)
+data = pd.read_csv('weather_data.csv') 
+
+# Strip extra spaces from column names to prevent errors
+data.columns = data.columns.str.strip()
+
+# 2. Separate Majority and Minority Classes for Balancing
+df_majority = data[data['rainfall'] == 0]
+df_minority = data[data['rainfall'] == 1]
+
+# Downsample majority class to match the minority class count
+df_majority_downsampled = resample(df_majority, 
+                                   replace=False,    
+                                   n_samples=len(df_minority),   
+                                   random_state=42)  
+
+# Combine minority class with downsampled majority class
+balanced_data = pd.concat([df_majority_downsampled, df_minority])
+
+# 3. Separate Features (X) and Target (y)
+X = balanced_data.drop(columns=['rainfall'])
+y = balanced_data['rainfall']
+
+# Split into Training and Testing sets (80% Train, 20% Test)
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42, stratify=y)
+print("Data preprocessing and balancing completed successfully!")
